@@ -28,8 +28,10 @@ data class Task(
     fun isRunning(now: Long) = startedAt != null && !isReady(now)
 }
 
-/** What happened in one week, for the recap. */
-data class Week(val watchedMs: Long = 0, val finished: Int = 0, val blocks: Int = 0)
+/** What happened in one week, for the recap. [days] is the reel time watched each day, Monday first. */
+data class Week(val days: List<Long> = List(7) { 0L }, val finished: Int = 0, val blocks: Int = 0) {
+    val watchedMs get() = days.sum()
+}
 
 /** When reels stay blocked no matter what, in minutes after midnight. Can run past midnight. */
 data class Bedtime(val start: Int, val end: Int) {
@@ -46,7 +48,6 @@ data class Progress(
     val pomodoro: Task = Task(POMODORO_ID, "", 25),
     /** The break after a Pomodoro. It earns nothing, and other work can run during it. */
     val rest: Task = Task(REST_ID, "", 5),
-    val watchedTodayMs: Long = 0,
     val thisWeek: Week = Week(),
     val lastWeek: Week = Week(),
     val bedtime: Bedtime? = null,
@@ -59,7 +60,7 @@ data class Progress(
     fun on(today: Long): Progress {
         if (today == day) return this
         val newDay = copy(
-            day = today, reelMs = dailyLimit * MS_PER_MINUTE, watchedTodayMs = 0,
+            day = today, reelMs = dailyLimit * MS_PER_MINUTE,
             tasks = tasks.map { it.copy(doneToday = false) },
         )
         val weeks = week(today) - week(day)
@@ -70,14 +71,19 @@ data class Progress(
     /** Day 0 (1 January 1970) was a Thursday, so adding 3 makes weeks start on Monday. */
     private fun week(day: Long) = (day + 3) / 7
 
+    /** 0 on Monday to 6 on Sunday. */
+    val weekday get() = ((day + 3) % 7).toInt()
+
     fun unlock() = if (unlocksLeft <= 0) this else
         copy(reelMs = reelMs + UNLOCK_MINUTES * MS_PER_MINUTE, unlocksUsed = unlocksUsed + 1)
 
     fun spend(ms: Long): Progress {
         val watched = ms.coerceAtMost(reelMs)
         return copy(
-            reelMs = reelMs - watched, watchedTodayMs = watchedTodayMs + watched,
-            thisWeek = thisWeek.copy(watchedMs = thisWeek.watchedMs + watched),
+            reelMs = reelMs - watched,
+            thisWeek = thisWeek.copy(
+                days = thisWeek.days.mapIndexed { i, ms -> if (i == weekday) ms + watched else ms },
+            ),
         )
     }
 
@@ -85,7 +91,7 @@ data class Progress(
 
     /** What was watched today counts, so switching back and forth never gives extra time. Timers stop. */
     fun limitTo(minutes: Int) = copy(
-        dailyLimit = minutes, reelMs = (minutes * MS_PER_MINUTE - watchedTodayMs).coerceAtLeast(0),
+        dailyLimit = minutes, reelMs = (minutes * MS_PER_MINUTE - thisWeek.days[weekday]).coerceAtLeast(0),
         tasks = tasks.map { it.copy(startedAt = null) },
         pomodoro = pomodoro.copy(startedAt = null), rest = rest.copy(startedAt = null),
     )

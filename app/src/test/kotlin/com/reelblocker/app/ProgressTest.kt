@@ -108,8 +108,9 @@ class ProgressTest {
     @Test fun recapCountsTheWeekAndKeepsTheLastOne() {
         val monday = java.time.LocalDate.of(2026, 12, 21).toEpochDay()
         val used = two.copy(day = monday, reelMs = 3 * min).start(1, now = 0).collect(1, now = 25 * min)
-            .spend(2 * min).spend(99 * min).blocked()
-        val week = Week(watchedMs = 8 * min, finished = 1, blocks = 1)
+            .spend(2 * min).blocked().on(monday + 2).copy(reelMs = 6 * min).spend(99 * min)
+        val week = Week(listOf(2 * min, 0, 6 * min, 0, 0, 0, 0), finished = 1, blocks = 1)
+        assertEquals(8 * min, week.watchedMs)
         assertEquals(week, used.thisWeek)
         assertEquals(week, used.on(monday + 6).thisWeek)
         assertEquals(Week() to week, used.on(monday + 7).let { it.thisWeek to it.lastWeek })

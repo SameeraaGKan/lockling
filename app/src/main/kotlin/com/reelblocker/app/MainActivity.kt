@@ -168,10 +168,17 @@ class MainActivity : Activity() {
     }
 
     private fun addRecapCard(cards: ViewGroup) {
-        fun text(label: Int, week: Week) =
-            getString(label, week.watchedMs / 60_000, week.finished, week.blocks)
-        val last = if (progress.lastWeek == Week()) "" else "\n\n" + text(R.string.last_week, progress.lastWeek)
-        addCard(cards, getString(R.string.this_week), text(R.string.this_week_detail, progress.thisWeek) + last)
+        val week = progress.thisWeek
+        val last = progress.lastWeek
+        val card = layoutInflater.inflate(R.layout.week, cards, false)
+        card.background = panel()
+        card.findViewById<TextView>(R.id.total).text =
+            if (last == Week()) getString(R.string.week_total, week.watchedMs / 60_000)
+            else getString(R.string.week_totals, week.watchedMs / 60_000, last.watchedMs / 60_000)
+        card.findViewById<WeekView>(R.id.chart).show(week.days, progress.weekday)
+        card.findViewById<TextView>(R.id.finished).text = getString(R.string.week_finished, week.finished)
+        card.findViewById<TextView>(R.id.blocks).text = getString(R.string.week_blocks, week.blocks)
+        cards.addView(card)
     }
 
     private fun addBedtimeCard(cards: ViewGroup) {

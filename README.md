@@ -11,7 +11,7 @@ A free Android app that blocks Instagram Reels and YouTube Shorts until you fini
 - Tasks can repeat every day.
 - Set a bedtime, and Reels and Shorts stay closed until morning.
 - Prefer no tasks? Set a daily limit instead.
-- A weekly recap shows how much you watched, finished and got blocked.
+- A weekly chart shows how much you watched each day, and how much you finished and got blocked.
 - For emergencies, you get 2 unlocks a week, 5 minutes each.
 
 There are three pixel art looks: Pastel, Daytime and Arcade.

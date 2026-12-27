@@ -26,7 +26,7 @@ class ProgressStore(context: Context) {
         return Progress(
             tasks, prefs.getLong("reelMs", 0), prefs.getLong("day", 0), prefs.getInt("unlocksUsed", 0),
             new.pomodoro.copy(startedAt = time("pomodoroStartedAt")), new.rest.copy(startedAt = time("restStartedAt")),
-            prefs.getLong("watchedTodayMs", 0), week("thisWeek"), week("lastWeek"),
+            week("thisWeek"), week("lastWeek"),
             if (prefs.contains("bedtimeStart")) Bedtime(prefs.getInt("bedtimeStart", 0), prefs.getInt("bedtimeEnd", 0))
             else null,
             prefs.getInt("dailyLimit", 0),
@@ -35,8 +35,10 @@ class ProgressStore(context: Context) {
 
     private fun time(key: String) = if (prefs.contains(key)) prefs.getLong(key, 0) else null
 
-    private fun week(key: String) =
-        Week(prefs.getLong(key + "WatchedMs", 0), prefs.getInt(key + "Finished", 0), prefs.getInt(key + "Blocks", 0))
+    private fun week(key: String) = Week(
+        prefs.getString(key + "Days", null)?.split(",")?.map { it.toLong() } ?: Week().days,
+        prefs.getInt(key + "Finished", 0), prefs.getInt(key + "Blocks", 0),
+    )
 
     fun save(progress: Progress) {
         val tasks = JSONArray()
@@ -51,9 +53,9 @@ class ProgressStore(context: Context) {
         val edit = prefs.edit().putString("tasks", tasks.toString())
             .putLong("reelMs", progress.reelMs).putLong("day", progress.day)
             .putInt("unlocksUsed", progress.unlocksUsed)
-            .putLong("watchedTodayMs", progress.watchedTodayMs).putInt("dailyLimit", progress.dailyLimit)
+            .putInt("dailyLimit", progress.dailyLimit)
         for ((key, week) in listOf("thisWeek" to progress.thisWeek, "lastWeek" to progress.lastWeek)) {
-            edit.putLong(key + "WatchedMs", week.watchedMs)
+            edit.putString(key + "Days", week.days.joinToString(","))
                 .putInt(key + "Finished", week.finished).putInt(key + "Blocks", week.blocks)
         }
         val bedtime = progress.bedtime

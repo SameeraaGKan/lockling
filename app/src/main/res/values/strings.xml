@@ -73,8 +73,10 @@
     <string name="done_today_detail">Done for today. It comes back tomorrow.</string>
 
     <string name="this_week">This week</string>
-    <string name="this_week_detail">Reels watched: %1$d min\nFinished: %2$d\nBlocked: %3$d</string>
-    <string name="last_week">Last week: %1$d min watched, %2$d finished, %3$d blocked</string>
+    <string name="week_total">%d min of reels</string>
+    <string name="week_totals">%1$d min of reels. Last week: %2$d min</string>
+    <string name="week_finished">%d finished</string>
+    <string name="week_blocks">%d blocked</string>
 
     <string name="bedtime">Bedtime lock</string>
     <string name="bedtime_off">No Reels or Shorts at night, even with minutes saved.</string>
