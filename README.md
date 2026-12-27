@@ -41,7 +41,7 @@ Install `app/build/outputs/apk/debug/app-debug.apk`, open the app, and follow th
 
 ## Privacy
 
-Nothing leaves your phone. Read the [privacy policy](https://sameeraagkan.github.io/reel-blocker/app/src/main/assets/privacy-policy.html).
+Nothing leaves your phone. Read the [privacy policy](https://sameeraagkan.github.io/lockling/app/src/main/assets/privacy-policy.html).
 
 ## License and credits
 

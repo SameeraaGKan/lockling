@@ -58,7 +58,7 @@ Lockling is not made by or connected to Instagram, Meta, YouTube or Google.
 
 **Category:** Productivity
 
-**Privacy policy:** https://sameeraagkan.github.io/reel-blocker/app/src/main/assets/privacy-policy.html
+**Privacy policy:** https://sameeraagkan.github.io/lockling/app/src/main/assets/privacy-policy.html
 
 **What's new:** First release. Say hi to your padlock!
 
