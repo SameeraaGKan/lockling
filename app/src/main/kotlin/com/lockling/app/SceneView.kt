@@ -40,6 +40,12 @@ class SceneView(context: Context, attrs: AttributeSet?) : PixelView(context, att
 
     /** Only the guard, on a see-through background. */
     var alone = false
+    /** Real pixels between the guard's column and the edge of a wide screen. */
+    var side = 0
+        set(value) {
+            field = value
+            invalidate()
+        }
     /** Set to the current uptime to send the guard across once, from left to right. */
     var walkStart = 0L
 
@@ -72,7 +78,7 @@ class SceneView(context: Context, attrs: AttributeSet?) : PixelView(context, att
             alone -> guard(c, w / 2 - 10, h - 26, lift, shown)
             else -> paintWorld(c, w, h, lift, shown)
         }
-        if (hopping) confetti(c, w - 18, h - 20, hopAge.toFloat() / CELEBRATE_MS)
+        if (hopping) confetti(c, w - side / scale - 18, h - 20, hopAge.toFloat() / CELEBRATE_MS)
         // Only draws while visible, because a hidden view never gets here to ask for the next frame.
         if (hopping || walkStart != 0L && walked < WALK_MS) postInvalidateOnAnimation() else if (animated) postInvalidateDelayed(FRAME_MS)
     }
@@ -98,7 +104,7 @@ class SceneView(context: Context, attrs: AttributeSet?) : PixelView(context, att
             val near = h - 13 - (2 * sin(x / 9.0 + 2)).toInt()
             box(c, x, near, x + 1, h, look.ground)
         }
-        guard(c, w - 28, h - 34, lift, mood)
+        guard(c, w - side / scale - 28, h - 34, lift, mood)
     }
 
     /** Fills everything below [y], with a dotted edge like old game skies. */

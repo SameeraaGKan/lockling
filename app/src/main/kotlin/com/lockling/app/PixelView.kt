@@ -10,13 +10,19 @@ import android.view.View
 import kotlin.math.max
 import kotlin.math.min
 
+/** The widest a pop-up gets, in dp. */
+const val MAX_DIALOG = 520
+/** Below this height, in dp, the guard makes room for the buttons, like on a phone held sideways. */
+const val SHORT_SCREEN = 480
+
 /** Draws tiny and scales up, so every pixel stays square. */
 abstract class PixelView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     protected val look = Look.current(context)
     protected val ink = context.getColor(R.color.ink)
     private val paint = Paint()
     private var small = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
-    private var scale = 1
+    protected var scale = 1
+        private set
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         if (w == 0 || h == 0) return

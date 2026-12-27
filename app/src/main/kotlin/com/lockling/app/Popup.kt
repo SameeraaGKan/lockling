@@ -68,6 +68,12 @@ class Popup(private val service: AccessibilityService) {
         val look = Look.current(service)
         val popup = LayoutInflater.from(ContextThemeWrapper(service, look.theme)).inflate(R.layout.popup, null)
         if (full) popup.setBackgroundColor(look.ground)
+        val screen = service.resources.displayMetrics
+        val widest = (MAX_DIALOG * screen.density).toInt()
+        if (screen.widthPixels > widest) popup.findViewById<View>(R.id.panel).layoutParams.width = widest
+        if (touchable && service.resources.configuration.screenHeightDp < SHORT_SCREEN) {
+            popup.findViewById<View>(R.id.guard).visibility = View.GONE
+        }
         popup.findViewById<SceneView>(R.id.guard).alone = true
         popup.findViewById<View>(R.id.panel).background = PixelBox(service, look.panel, raised = false)
         popup.findViewById<TextView>(R.id.title).text = title

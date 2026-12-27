@@ -34,6 +34,11 @@ private val LENGTHS = listOf(5, 10, 15, 20, 25, 30, 45, 60, 90, 120, 180)
 private val LIMITS = listOf(5, 10, 15, 20, 30, 45, 60, 90, 120)
 private const val DAY_MINUTES = 24 * 60
 private const val BEDTIME_STEP = 30
+private const val MAX_COLUMN = 600
+private val COLUMN = listOf(
+    R.id.page_title, R.id.score, R.id.switch_look, R.id.speech, R.id.blocking_off, R.id.pomodoro,
+    R.id.tasks_title, R.id.no_tasks, R.id.tasks, R.id.add, R.id.cards, R.id.privacy,
+)
 private const val LINES =
     InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
 private const val PIN = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
@@ -71,6 +76,10 @@ class MainActivity : Activity() {
             pages.setPadding(pages.paddingLeft, pages.paddingTop, pages.paddingRight, insets.systemWindowInsetBottom + dp(10))
             insets
         }
+        // Runs again when a phone unfolds, a tablet turns or the window is resized.
+        root.addOnLayoutChangeListener { _, left, _, right, _, oldLeft, _, oldRight, _ ->
+            if (right - left != oldRight - oldLeft) root.post { fitWidth(right - left) }
+        }
         button(findViewById(R.id.switch_look), look.quiet) {
             look.next().save(this)
             recreate()
@@ -79,6 +88,21 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.blocking_off).background = panel()
         button(findViewById(R.id.add), look.primary) { showAddTask() }
         button(findViewById(R.id.privacy), look.quiet) { showPrivacy() }
+    }
+
+    /** On wide screens everything stays in a column in the middle, and only the sky fills the width. */
+    private fun fitWidth(width: Int) {
+        val side = ((width - dp(MAX_COLUMN)) / 2).coerceAtLeast(0)
+        for (id in COLUMN) {
+            val view = findViewById<View>(id)
+            val margins = view.layoutParams as ViewGroup.MarginLayoutParams
+            margins.leftMargin = dp(20) + side
+            margins.rightMargin = dp(20) + side
+            view.layoutParams = margins
+        }
+        val pages = findViewById<View>(R.id.pages)
+        pages.setPadding(dp(14) + side, pages.paddingTop, dp(14) + side, pages.paddingBottom)
+        findViewById<SceneView>(R.id.scene).side = side
     }
 
     override fun onResume() {
@@ -639,7 +663,8 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.panel).background = panel()
         window!!.setBackgroundDrawable(ColorDrawable(Color.TRANSPARENT))
         window!!.setLayout(
-            (resources.displayMetrics.widthPixels * 0.92).toInt(), WindowManager.LayoutParams.WRAP_CONTENT,
+            (resources.displayMetrics.widthPixels * 0.92).toInt().coerceAtMost(dp(MAX_DIALOG)),
+            WindowManager.LayoutParams.WRAP_CONTENT,
         )
     }
 

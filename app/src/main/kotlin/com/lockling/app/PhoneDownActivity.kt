@@ -86,6 +86,8 @@ class PhoneDownActivity : Activity(), SensorEventListener {
                 else -> R.string.down_paused
             },
         )
+        findViewById<View>(R.id.guard).visibility =
+            if (resources.configuration.screenHeightDp < SHORT_SCREEN) View.GONE else View.VISIBLE
         findViewById<SceneView>(R.id.guard).mood = if (finished) Mood.HAPPY else if (down) Mood.ASLEEP else Mood.WATCHING
         val stop = findViewById<Button>(R.id.stop)
         stop.setText(if (finished) R.string.close else R.string.down_stop)
