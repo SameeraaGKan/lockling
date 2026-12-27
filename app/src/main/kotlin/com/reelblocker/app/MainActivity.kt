@@ -38,7 +38,13 @@ private const val LINES =
     InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
 private const val PIN = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
 
+/** The pages behind the buttons at the bottom. */
+private enum class Page(val button: Int) {
+    HOME(R.id.page_home), PROGRESS(R.id.page_progress), SETTINGS(R.id.page_settings)
+}
+
 class MainActivity : Activity() {
+    private var page = Page.HOME
     private val store by lazy { ProgressStore(this) }
     private val consent by lazy { Consent(this) }
     private val extras by lazy { Extras(this) }
@@ -57,10 +63,12 @@ class MainActivity : Activity() {
         root.setBackgroundColor(look.sky[0])
         val scroll = findViewById<View>(R.id.scroll)
         scroll.setBackgroundColor(look.ground)
+        val pages = findViewById<View>(R.id.pages)
+        pages.setBackgroundColor(look.ground)
         @Suppress("DEPRECATION") // The replacement needs Android 11; this app supports 10.
         root.setOnApplyWindowInsetsListener { v, insets ->
             v.setPadding(insets.systemWindowInsetLeft, insets.systemWindowInsetTop, insets.systemWindowInsetRight, 0)
-            scroll.setPadding(0, 0, 0, insets.systemWindowInsetBottom)
+            pages.setPadding(pages.paddingLeft, pages.paddingTop, pages.paddingRight, insets.systemWindowInsetBottom + dp(10))
             insets
         }
         button(findViewById(R.id.switch_look), look.quiet) {
@@ -79,6 +87,23 @@ class MainActivity : Activity() {
         TimerAlert.clear(this)
         showBlockingPanel()
         render()
+    }
+
+    private fun showPages() {
+        for (it in Page.entries) {
+            val tab = findViewById<Button>(it.button)
+            tab.isSelected = it == page
+            button(tab, if (it == page) look.primary else look.quiet) {
+                page = it
+                render()
+                findViewById<View>(R.id.scroll).scrollTo(0, 0)
+            }
+        }
+        val title = findViewById<TextView>(R.id.page_title)
+        title.text = findViewById<Button>(page.button).text
+        title.visibility = if (page == Page.HOME) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.home_top).visibility = if (page == Page.HOME) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.privacy).visibility = if (page == Page.SETTINGS) View.VISIBLE else View.GONE
     }
 
     /** Asks for consent first, then for the permission. "Not now" shrinks the question until it is wanted. */
@@ -123,6 +148,7 @@ class MainActivity : Activity() {
         val running = progress.anyRunning(now)
         val ready = progress.anyReady(now)
 
+        showPages()
         showBalance()
         findViewById<TextView>(R.id.speech).setText(
             when {
@@ -138,7 +164,7 @@ class MainActivity : Activity() {
         findViewById<SceneView>(R.id.scene).mood =
             if (ready) Mood.HAPPY else if (running) Mood.WATCHING else Mood.ASLEEP
         // With a daily limit there is nothing to earn, so the work part of the screen goes away.
-        val earning = progress.dailyLimit == 0
+        val earning = progress.dailyLimit == 0 && page == Page.HOME
         for (id in listOf(R.id.pomodoro, R.id.tasks_title, R.id.tasks, R.id.add)) {
             findViewById<View>(id).visibility = if (earning) View.VISIBLE else View.GONE
         }
@@ -155,22 +181,25 @@ class MainActivity : Activity() {
 
         val cards = findViewById<LinearLayout>(R.id.cards)
         cards.removeAllViews()
-        addPhoneDownCard(cards, running)
-        addVillageCard(cards)
-        addUnlockCard(cards)
-        addRecapCard(cards)
-        addCravingCard(cards)
-        val heading = TextView(this, null, 0, R.style.Text_Title)
-        heading.setText(R.string.settings)
-        heading.isAccessibilityHeading = true
-        heading.setPadding(0, dp(28), 0, 0)
-        cards.addView(heading)
-        addBedtimeCard(cards)
-        addLimitCard(cards)
-        addQuestsCard(cards)
-        addNoteCard(cards)
-        addAskCard(cards)
-        addBuddyCard(cards)
+        when (page) {
+            Page.HOME -> {
+                addPhoneDownCard(cards, running)
+                addUnlockCard(cards)
+            }
+            Page.PROGRESS -> {
+                addVillageCard(cards)
+                addRecapCard(cards)
+                addCravingCard(cards)
+            }
+            Page.SETTINGS -> {
+                addBedtimeCard(cards)
+                addLimitCard(cards)
+                addQuestsCard(cards)
+                addNoteCard(cards)
+                addAskCard(cards)
+                addBuddyCard(cards)
+            }
+        }
     }
 
     private fun addPhoneDownCard(cards: ViewGroup, running: Boolean) {

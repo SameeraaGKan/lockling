@@ -98,6 +98,8 @@
     <string name="next">Next</string>
     <string name="save">Save</string>
 
+    <string name="home">Home</string>
+    <string name="progress">Progress</string>
     <string name="settings">Settings</string>
 
     <string-array name="quests">
