@@ -14,7 +14,7 @@ For every later release, first raise `versionCode` by 1 in `app/build.gradle.kts
 
 **App name**
 
-Reel Blocker: Pixel Focus
+Lockling: Block Reels & Shorts
 
 **Short description**
 
@@ -22,9 +22,9 @@ Finish something, then scroll. Blocks Reels and Shorts until you earn them.
 
 **Full description**
 
-Opened your phone for one thing and lost an hour? Meet the padlock that guards your time.
+Opened your phone for one thing and lost an hour? Meet Lockling, the little padlock that guards your time.
 
-Reel Blocker closes Instagram Reels and YouTube Shorts until you finish something. The rest stays open: your messages, your feed and normal videos.
+Lockling closes Instagram Reels and YouTube Shorts until you finish something. The rest stays open: your messages, your feed and normal videos.
 
 HOW IT WORKS
 • Add a task or start a Pomodoro. 5 minutes of work earns 1 minute of reels.
@@ -49,12 +49,12 @@ FREE AND PRIVATE
 No ads, no account, nothing to buy. The app has no internet access, so nothing it saves can leave your phone. The code is open for anyone to read.
 
 ABOUT THE ACCESSIBILITY PERMISSION
-Reel Blocker uses Android's AccessibilityService API to see which screen is open in Instagram and YouTube, to press Back or close the video when Reels or Shorts are blocked, and to show the padlock on top. It checks the names of the parts on screen, not your messages or what you type. It saves how long you watched and when it blocked you, only on your phone. It asks before it starts, and you can turn it off any time in Android's settings.
+Lockling uses Android's AccessibilityService API to see which screen is open in Instagram and YouTube, to press Back or close the video when Reels or Shorts are blocked, and to show the padlock on top. It checks the names of the parts on screen, not your messages or what you type. It saves how long you watched and when it blocked you, only on your phone. It asks before it starts, and you can turn it off any time in Android's settings.
 
 GOOD TO KNOW
-Videos that play inside the normal Instagram feed are not blocked. An update to Instagram or YouTube can stop the blocking until Reel Blocker is updated.
+Videos that play inside the normal Instagram feed are not blocked. An update to Instagram or YouTube can stop the blocking until Lockling is updated.
 
-Reel Blocker is not made by or connected to Instagram, Meta, YouTube or Google.
+Lockling is not made by or connected to Instagram, Meta, YouTube or Google.
 
 **Category:** Productivity
 
@@ -66,16 +66,16 @@ Reel Blocker is not made by or connected to Instagram, Meta, YouTube or Google.
 
 - **Why does your app need it?** App functionality
 - **Do you collect or share personal or sensitive data with it?** No. Nothing leaves the phone, and the app has no internet permission.
-- **If it asks for a description:** Reel Blocker closes Instagram Reels and YouTube Shorts when the user has no reel time left. It follows fixed rules: if a Reels or Shorts screen is open and there is no time left, it is the user's bedtime, or a focus timer is running, it presses Back or closes the video. During a focus timer it closes normal YouTube videos too. Android has no other way for an app to see that a Reels screen is open. It is not an accessibility tool and does not set `isAccessibilityTool`.
+- **If it asks for a description:** Lockling closes Instagram Reels and YouTube Shorts when the user has no reel time left. It follows fixed rules: if a Reels or Shorts screen is open and there is no time left, it is the user's bedtime, or a focus timer is running, it presses Back or closes the video. During a focus timer it closes normal YouTube videos too. Android has no other way for an app to see that a Reels screen is open. It is not an accessibility tool and does not set `isAccessibilityTool`.
 
 ### The video
 
 Google wants all of these in one short recording. Start with the app freshly installed and the permission off. Use a quiet account, because the feed will be visible.
 
-1. Open Reel Blocker from the home screen.
+1. Open Lockling from the home screen.
 2. Scroll slowly through the whole "Blocking is off" text.
 3. Tap **Not now**. Then tap **Turn on**, so the same text comes back.
-4. Tap **I agree**, and turn on Reel Blocker in Android's Accessibility settings.
+4. Tap **I agree**, and turn on Lockling in Android's Accessibility settings.
 5. Go back to the app and show that there is no reel time left.
 6. Open YouTube and tap **Shorts**. It closes, and the padlock appears.
 

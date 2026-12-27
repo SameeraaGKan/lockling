@@ -6,7 +6,7 @@
     android:orientation="vertical"
     android:paddingHorizontal="16dp"
     android:paddingBottom="40dp">
-    <com.reelblocker.app.SceneView
+    <com.lockling.app.SceneView
         android:id="@+id/guard"
         android:layout_width="match_parent"
         android:layout_height="150dp"

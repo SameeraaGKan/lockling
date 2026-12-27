@@ -1,4 +1,4 @@
-package com.reelblocker.app
+package com.lockling.app
 
 import android.accessibilityservice.AccessibilityService
 import android.graphics.PixelFormat

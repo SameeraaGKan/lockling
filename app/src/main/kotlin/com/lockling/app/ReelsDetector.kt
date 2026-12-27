@@ -1,4 +1,4 @@
-package com.reelblocker.app
+package com.lockling.app
 
 /** A visible element on screen. [id] is the full name, like "com.instagram.android:id/clips_tab". */
 data class ScreenNode(val id: String, val selected: Boolean)

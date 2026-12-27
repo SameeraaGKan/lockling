@@ -1,4 +1,4 @@
-package com.reelblocker.app
+package com.lockling.app
 
 import android.accessibilityservice.AccessibilityService
 import android.os.Build
@@ -135,7 +135,7 @@ class BlockerService : AccessibilityService() {
     /** Test builds only: logs element names (never text) so the detector can be fixed after an app update. */
     private fun logCandidates(nodes: List<ScreenNode>) {
         val found = nodes.filter { n -> listOf("clips", "reel", "shorts", "watch_player").any { it in n.id } }.toSet()
-        if (found != lastLogged) Log.d("ReelBlocker", found.joinToString())
+        if (found != lastLogged) Log.d("Lockling", found.joinToString())
         lastLogged = found
     }
 

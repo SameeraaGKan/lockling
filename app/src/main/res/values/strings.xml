@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Reel Blocker</string>
+    <string name="app_name">Lockling</string>
     <string name="service_description">Notices when Instagram Reels or YouTube Shorts is open, counts down your reel time, and goes back when there is none left or it is bedtime. Also closes normal YouTube videos while a task timer runs. Only reads those two apps. Saves only how long you watched and when it blocked, on your phone.</string>
     <string name="blocked_focus">Your timer is running. Videos can wait.</string>
     <string name="blocked">No reel time left. Finish a task to earn some.</string>
 
     <string name="blocking_off">Blocking is off</string>
-    <string name="disclosure">Reel Blocker uses Android\'s Accessibility permission to see which screen is open in Instagram and YouTube. It counts down your reel time, shows your padlock guard on top, and presses Back on Reels or Shorts when you have none left or it\'s bedtime. During a task or Pomodoro, it closes normal YouTube videos too.\n\nIt checks the names of the parts on screen, not your messages or what you type. In other apps, it only checks the app\'s name. It saves how long you watched and when it blocked you, only on your phone. You can turn it off any time in Android\'s settings.</string>
+    <string name="disclosure">Lockling uses Android\'s Accessibility permission to see which screen is open in Instagram and YouTube. It counts down your reel time, shows your padlock guard on top, and presses Back on Reels or Shorts when you have none left or it\'s bedtime. During a task or Pomodoro, it closes normal YouTube videos too.\n\nIt checks the names of the parts on screen, not your messages or what you type. In other apps, it only checks the app\'s name. It saves how long you watched and when it blocked you, only on your phone. You can turn it off any time in Android\'s settings.</string>
     <string name="agree">I agree</string>
     <string name="not_now">Not now</string>
     <string name="declined">Reels and Shorts won\'t be blocked until you turn this on.</string>

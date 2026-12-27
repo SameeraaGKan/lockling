@@ -1,4 +1,4 @@
-package com.reelblocker.app
+package com.lockling.app
 
 private const val WORK_PER_REEL_MINUTE = 5
 private const val MS_PER_MINUTE = 60_000L

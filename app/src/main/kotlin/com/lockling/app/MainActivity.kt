@@ -1,4 +1,4 @@
-package com.reelblocker.app
+package com.lockling.app
 
 import android.Manifest
 import android.accessibilityservice.AccessibilityServiceInfo

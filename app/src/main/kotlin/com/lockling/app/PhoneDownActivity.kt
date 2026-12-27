@@ -1,4 +1,4 @@
-package com.reelblocker.app
+package com.lockling.app
 
 import android.app.Activity
 import android.content.Context

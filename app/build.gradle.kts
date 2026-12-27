@@ -3,11 +3,11 @@ plugins {
 }
 
 android {
-    namespace = "com.reelblocker.app"
+    namespace = "com.lockling.app"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.reelblocker.app"
+        applicationId = "com.lockling.app"
         minSdk = 29
         targetSdk = 36
         versionCode = 1

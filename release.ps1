@@ -1,6 +1,6 @@
 # Builds the signed app bundle for the Play Store. Makes the signing key the first time.
 $ErrorActionPreference = 'Stop'
-$key = Join-Path $env:USERPROFILE 'reel-blocker-key.jks'
+$key = Join-Path $env:USERPROFILE 'lockling-key.jks'
 $bundle = Join-Path $PSScriptRoot 'app\build\outputs\bundle\release\app-release.aab'
 
 if (-not $env:JAVA_HOME) {
@@ -18,7 +18,7 @@ try {
         if ($env:REEL_KEY_PASSWORD.Length -lt 12) { throw 'Use at least 12 characters.' }
         if ((Read-Password 'Type it once more') -cne $env:REEL_KEY_PASSWORD) { throw 'Those were not the same.' }
         & "$env:JAVA_HOME\bin\keytool.exe" -genkeypair -keystore $key -alias upload -keyalg RSA -keysize 4096 `
-            -validity 10000 -dname 'CN=Reel Blocker' -storepass:env REEL_KEY_PASSWORD
+            -validity 10000 -dname 'CN=Lockling' -storepass:env REEL_KEY_PASSWORD
         if ($LASTEXITCODE) { throw 'The key could not be made.' }
         Write-Host "Your key is $key. Back it up, and keep the password in your password manager."
     }

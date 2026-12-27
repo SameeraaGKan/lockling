@@ -31,7 +31,7 @@
                 <FrameLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content">
-                    <com.reelblocker.app.SceneView
+                    <com.lockling.app.SceneView
                         android:id="@+id/scene"
                         android:layout_width="match_parent"
                         android:layout_height="310dp"

@@ -1,4 +1,4 @@
-package com.reelblocker.app
+package com.lockling.app
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse

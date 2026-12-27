@@ -1,4 +1,4 @@
-# Reel Blocker
+# Lockling
 
 A free Android app that blocks Instagram Reels and YouTube Shorts until you finish something. No accounts, no ads, no internet access.
 
