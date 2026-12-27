@@ -8,6 +8,10 @@ A free Android app that blocks Instagram Reels and YouTube Shorts until you fini
 - Add a task or start a Pomodoro. Every 5 minutes of work earns 1 minute of reels.
 - Your minutes count down only while you watch, and whatever is left goes at midnight.
 - While a timer is running, normal YouTube videos are blocked too.
+- Tasks can repeat every day.
+- Set a bedtime, and Reels and Shorts stay closed until morning.
+- Prefer no tasks? Set a daily limit instead.
+- A weekly recap shows how much you watched, finished and got blocked.
 - For emergencies, you get 2 unlocks a week, 5 minutes each.
 
 There are three pixel art looks: Pastel, Daytime and Arcade.

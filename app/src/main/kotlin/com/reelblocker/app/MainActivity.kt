@@ -13,6 +13,7 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.text.Html
+import android.text.format.DateFormat
 import android.text.method.LinkMovementMethod
 import android.view.View
 import android.view.ViewGroup
@@ -20,11 +21,16 @@ import android.view.Window
 import android.view.WindowManager
 import android.view.accessibility.AccessibilityManager
 import android.widget.Button
+import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
+import java.util.Calendar
 
 private val LENGTHS = listOf(5, 10, 15, 20, 25, 30, 45, 60, 90, 120, 180)
+private val LIMITS = listOf(5, 10, 15, 20, 30, 45, 60, 90, 120)
+private const val DAY_MINUTES = 24 * 60
+private const val BEDTIME_STEP = 30
 
 class MainActivity : Activity() {
     private val store by lazy { ProgressStore(this) }
@@ -113,14 +119,22 @@ class MainActivity : Activity() {
             when {
                 ready -> R.string.guard_ready
                 running -> R.string.guard_working
+                progress.isBedtime() -> R.string.guard_bedtime
                 progress.rest.isRunning(now) -> R.string.guard_resting
                 progress.reelMs > 0 -> R.string.guard_balance
+                progress.dailyLimit > 0 -> R.string.guard_limit
                 else -> R.string.guard_idle
             },
         )
         findViewById<SceneView>(R.id.scene).mood =
             if (ready) Mood.HAPPY else if (running) Mood.WATCHING else Mood.ASLEEP
-        findViewById<View>(R.id.no_tasks).visibility = if (progress.tasks.isEmpty()) View.VISIBLE else View.GONE
+        // With a daily limit there is nothing to earn, so the work part of the screen goes away.
+        val earning = progress.dailyLimit == 0
+        for (id in listOf(R.id.pomodoro, R.id.tasks_title, R.id.tasks, R.id.add)) {
+            findViewById<View>(id).visibility = if (earning) View.VISIBLE else View.GONE
+        }
+        findViewById<View>(R.id.no_tasks).visibility =
+            if (earning && progress.tasks.isEmpty()) View.VISIBLE else View.GONE
 
         val pomodoro = findViewById<ViewGroup>(R.id.pomodoro)
         pomodoro.removeAllViews()
@@ -130,25 +144,129 @@ class MainActivity : Activity() {
         list.removeAllViews()
         for (task in progress.tasks) list.addView(taskRow(task, now, running, list))
 
-        val unlock = findViewById<ViewGroup>(R.id.unlock)
-        unlock.removeAllViews()
-        unlock.addView(unlockRow(unlock))
+        val cards = findViewById<LinearLayout>(R.id.cards)
+        cards.removeAllViews()
+        addUnlockCard(cards)
+        addRecapCard(cards)
+        addBedtimeCard(cards)
+        addLimitCard(cards)
     }
 
-    private fun unlockRow(parent: ViewGroup): View {
-        val row = layoutInflater.inflate(R.layout.task, parent, false)
-        row.background = panel()
-        row.findViewById<TextView>(R.id.name).setText(R.string.unlock)
-        row.findViewById<TextView>(R.id.detail).text =
-            if (progress.unlocksLeft > 0) getString(R.string.unlock_detail, UNLOCK_MINUTES, progress.unlocksLeft)
-            else getString(R.string.unlock_none, UNLOCKS_PER_WEEK)
-        row.findViewById<View>(R.id.bar).visibility = View.GONE
-        row.findViewById<View>(R.id.secondary).visibility = View.GONE
-        val use = row.findViewById<Button>(R.id.primary)
-        use.setText(R.string.unlock_use)
-        use.isEnabled = progress.unlocksLeft > 0
-        button(use, look.quiet) { showUnlock() }
-        return row
+    private fun addUnlockCard(cards: ViewGroup) {
+        val asleep = progress.isBedtime()
+        val detail = when {
+            progress.unlocksLeft <= 0 -> getString(R.string.unlock_none, UNLOCKS_PER_WEEK)
+            asleep -> getString(R.string.unlock_bedtime, progress.unlocksLeft)
+            else -> getString(R.string.unlock_detail, UNLOCK_MINUTES, progress.unlocksLeft)
+        }
+        val use = addCard(cards, getString(R.string.unlock), detail).findViewById<Button>(R.id.primary)
+        use.isEnabled = progress.unlocksLeft > 0 && !asleep
+        action(use, R.string.unlock_use) { showUnlock() }
+    }
+
+    private fun addRecapCard(cards: ViewGroup) {
+        fun text(label: Int, week: Week) =
+            getString(label, week.watchedMs / 60_000, week.finished, week.blocks)
+        val last = if (progress.lastWeek == Week()) "" else "\n\n" + text(R.string.last_week, progress.lastWeek)
+        addCard(cards, getString(R.string.this_week), text(R.string.this_week_detail, progress.thisWeek) + last)
+    }
+
+    private fun addBedtimeCard(cards: ViewGroup) {
+        val bedtime = progress.bedtime
+        val detail = if (bedtime == null) getString(R.string.bedtime_off)
+        else getString(R.string.bedtime_on, clockText(bedtime.start), clockText(bedtime.end))
+        val card = addCard(cards, getString(R.string.bedtime), detail)
+        action(card.findViewById(R.id.primary), if (bedtime == null) R.string.set else R.string.change) { showBedtime() }
+        if (bedtime != null) action(card.findViewById(R.id.secondary), R.string.turn_off) {
+            change { it.copy(bedtime = null) }
+        }
+    }
+
+    private fun addLimitCard(cards: ViewGroup) {
+        val limit = progress.dailyLimit
+        val detail = if (limit == 0) getString(R.string.limit_off) else getString(R.string.limit_on, limit)
+        val card = addCard(cards, getString(R.string.limit), detail)
+        action(card.findViewById(R.id.primary), if (limit == 0) R.string.set else R.string.change) { showLimit() }
+        if (limit > 0) action(card.findViewById(R.id.secondary), R.string.turn_off) { change { it.limitTo(0) } }
+    }
+
+    /** A card without buttons; [action] turns on the ones it needs. */
+    private fun addCard(cards: ViewGroup, name: String, detail: String): View {
+        val card = layoutInflater.inflate(R.layout.task, cards, false)
+        card.background = panel()
+        card.findViewById<TextView>(R.id.name).text = name
+        card.findViewById<TextView>(R.id.detail).text = detail
+        for (id in listOf(R.id.bar, R.id.primary, R.id.secondary)) card.findViewById<View>(id).visibility = View.GONE
+        cards.addView(card)
+        return card
+    }
+
+    private fun action(view: Button, label: Int, onClick: () -> Unit) {
+        view.visibility = View.VISIBLE
+        view.setText(label)
+        button(view, look.quiet, onClick)
+    }
+
+    private fun clockText(minute: Int): String {
+        val time = Calendar.getInstance()
+        time.set(Calendar.HOUR_OF_DAY, minute / 60)
+        time.set(Calendar.MINUTE, minute % 60)
+        return DateFormat.getTimeFormat(this).format(time.time)
+    }
+
+    private fun showBedtime() {
+        val old = progress.bedtime ?: Bedtime(start = 23 * 60, end = 7 * 60)
+        val starts = List(DAY_MINUTES / BEDTIME_STEP) { it * BEDTIME_STEP }
+        pick(R.string.bedtime_start, R.string.bedtime_start_body, starts, old.start, R.string.next, ::clockText) { start ->
+            // Every time except the start itself, beginning right after it.
+            val ends = List(starts.size - 1) { (start + (it + 1) * BEDTIME_STEP) % DAY_MINUTES }
+            pick(R.string.bedtime_end, R.string.bedtime_end_body, ends, old.end, R.string.save, ::clockText) { end ->
+                change { it.copy(bedtime = Bedtime(start, end)) }
+            }
+        }
+    }
+
+    private fun showLimit() = pick(
+        R.string.limit_title, R.string.limit_body, LIMITS, progress.dailyLimit.takeIf { it > 0 } ?: 20, R.string.save,
+        { getString(R.string.minutes, it) },
+    ) { minutes ->
+        change { it.limitTo(minutes) }
+        findViewById<View>(R.id.scroll).scrollTo(0, 0)
+    }
+
+    /** Asks for one of [options] with the - and + buttons. */
+    private fun pick(
+        title: Int, body: Int, options: List<Int>, selected: Int, save: Int, text: (Int) -> String, onPick: (Int) -> Unit,
+    ) {
+        val dialog = dialog(R.layout.pick)
+        dialog.findViewById<TextView>(R.id.title).setText(title)
+        dialog.findViewById<TextView>(R.id.body).setText(body)
+        val choice = stepper(dialog, options, selected, text)
+        val saveButton = dialog.findViewById<Button>(R.id.save)
+        saveButton.setText(save)
+        button(saveButton, look.primary) {
+            dialog.dismiss()
+            onPick(choice())
+        }
+        button(dialog.findViewById(R.id.cancel), look.quiet) { dialog.dismiss() }
+        dialog.show()
+    }
+
+    /** Sets up the - and + buttons and returns how to read the current choice. */
+    private fun stepper(dialog: Dialog, options: List<Int>, selected: Int, text: (Int) -> String): () -> Int {
+        val less = dialog.findViewById<Button>(R.id.less)
+        val more = dialog.findViewById<Button>(R.id.more)
+        var index = options.indexOf(selected).coerceAtLeast(0)
+        fun show(new: Int) {
+            index = new
+            dialog.findViewById<TextView>(R.id.minutes).text = text(options[index])
+            less.isEnabled = index > 0
+            more.isEnabled = index < options.lastIndex
+        }
+        button(less, look.secondary) { show(index - 1) }
+        button(more, look.secondary) { show(index + 1) }
+        show(index)
+        return { options[index] }
     }
 
     private fun balanceText(): String {
@@ -163,7 +281,13 @@ class MainActivity : Activity() {
         val isPomodoro = task.id == POMODORO_ID
         row.findViewById<TextView>(R.id.name).text = if (isPomodoro) getString(R.string.pomodoro) else task.name
         val detail = row.findViewById<TextView>(R.id.detail)
-        detail.text = getString(if (isPomodoro) R.string.pomodoro_deal else R.string.deal, task.minutes, task.reward)
+        val deal = when {
+            isPomodoro -> R.string.pomodoro_deal
+            task.doneToday -> R.string.done_today_detail
+            task.daily -> R.string.daily_deal
+            else -> R.string.deal
+        }
+        detail.text = getString(deal, task.minutes, task.reward)
         val bar = row.findViewById<PixelBar>(R.id.bar)
         val primary = row.findViewById<Button>(R.id.primary)
         val secondary = row.findViewById<Button>(R.id.secondary)
@@ -192,8 +316,8 @@ class MainActivity : Activity() {
             }
             else -> {
                 bar.visibility = View.GONE
-                primary.setText(R.string.start)
-                primary.isEnabled = !anyRunning
+                primary.setText(if (task.doneToday) R.string.done_today else R.string.start)
+                primary.isEnabled = !anyRunning && !task.doneToday
                 button(primary, look.primary) {
                     change { it.start(task.id, System.currentTimeMillis()) }
                     // Does nothing if the user has already answered.
@@ -224,32 +348,24 @@ class MainActivity : Activity() {
     private fun showAddTask() {
         val dialog = dialog(R.layout.add_task)
         val name = dialog.findViewById<EditText>(R.id.name)
-        val less = dialog.findViewById<Button>(R.id.less)
-        val more = dialog.findViewById<Button>(R.id.more)
-        var choice = LENGTHS.indexOf(25)
-        fun show(index: Int) {
-            choice = index
-            val task = Task(0, "", LENGTHS[index])
-            dialog.findViewById<TextView>(R.id.minutes).text = getString(R.string.minutes, task.minutes)
-            dialog.findViewById<TextView>(R.id.deal).text = getString(R.string.deal, task.minutes, task.reward)
-            less.isEnabled = index > 0
-            more.isEnabled = index < LENGTHS.lastIndex
+        val length = stepper(dialog, LENGTHS, 25) { minutes ->
+            dialog.findViewById<TextView>(R.id.deal).text =
+                getString(R.string.deal, minutes, Task(0, "", minutes).reward)
+            getString(R.string.minutes, minutes)
         }
         name.background = panel()
-        button(less, look.secondary) { show(choice - 1) }
-        button(more, look.secondary) { show(choice + 1) }
         button(dialog.findViewById(R.id.save), look.primary) {
             val text = name.text.toString().trim()
             if (text.isEmpty()) {
                 name.error = getString(R.string.what_missing)
                 name.requestFocus()
             } else {
-                change { it.add(Task(System.currentTimeMillis(), text, LENGTHS[choice])) }
+                val daily = dialog.findViewById<CheckBox>(R.id.daily).isChecked
+                change { it.add(Task(System.currentTimeMillis(), text, length(), daily = daily)) }
                 dialog.dismiss()
             }
         }
         button(dialog.findViewById(R.id.cancel), look.quiet) { dialog.dismiss() }
-        show(choice)
         dialog.show()
     }
 

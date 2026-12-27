@@ -11,7 +11,11 @@ const val POMODORO_ID = 0L
 const val REST_ID = -1L
 
 // shortcut: uses the phone's clock, so changing the time skips the wait; fine while the app trusts the user.
-data class Task(val id: Long, val name: String, val minutes: Int, val startedAt: Long? = null) {
+data class Task(
+    val id: Long, val name: String, val minutes: Int, val startedAt: Long? = null,
+    /** Comes back every day instead of disappearing once it is done. */
+    val daily: Boolean = false, val doneToday: Boolean = false,
+) {
     /** Minutes of reels this earns. */
     val reward get() = minutes / WORK_PER_REEL_MINUTE
     val lengthMs get() = minutes * MS_PER_MINUTE
@@ -24,6 +28,14 @@ data class Task(val id: Long, val name: String, val minutes: Int, val startedAt:
     fun isRunning(now: Long) = startedAt != null && !isReady(now)
 }
 
+/** What happened in one week, for the recap. */
+data class Week(val watchedMs: Long = 0, val finished: Int = 0, val blocks: Int = 0)
+
+/** When reels stay blocked no matter what, in minutes after midnight. Can run past midnight. */
+data class Bedtime(val start: Int, val end: Int) {
+    fun contains(minute: Int) = if (start < end) minute in start until end else minute >= start || minute < end
+}
+
 data class Progress(
     val tasks: List<Task> = emptyList(),
     /** Reel time left, earned on [day] (counted in days since 1970). */
@@ -34,13 +46,26 @@ data class Progress(
     val pomodoro: Task = Task(POMODORO_ID, "", 25),
     /** The break after a Pomodoro. It earns nothing, and other work can run during it. */
     val rest: Task = Task(REST_ID, "", 5),
+    val watchedTodayMs: Long = 0,
+    val thisWeek: Week = Week(),
+    val lastWeek: Week = Week(),
+    val bedtime: Bedtime? = null,
+    /** Minutes of reels given each day instead of earning them, or 0 to earn them. */
+    val dailyLimit: Int = 0,
 ) {
     val unlocksLeft get() = UNLOCKS_PER_WEEK - unlocksUsed
 
     /** Reel time only lasts until midnight, and unlocks come back every Monday. */
-    fun on(today: Long) = if (today == day) this else copy(
-        day = today, reelMs = 0, unlocksUsed = if (week(today) == week(day)) unlocksUsed else 0,
-    )
+    fun on(today: Long): Progress {
+        if (today == day) return this
+        val newDay = copy(
+            day = today, reelMs = dailyLimit * MS_PER_MINUTE, watchedTodayMs = 0,
+            tasks = tasks.map { it.copy(doneToday = false) },
+        )
+        val weeks = week(today) - week(day)
+        return if (weeks == 0L) newDay else
+            newDay.copy(unlocksUsed = 0, thisWeek = Week(), lastWeek = if (weeks == 1L) thisWeek else Week())
+    }
 
     /** Day 0 (1 January 1970) was a Thursday, so adding 3 makes weeks start on Monday. */
     private fun week(day: Long) = (day + 3) / 7
@@ -48,7 +73,22 @@ data class Progress(
     fun unlock() = if (unlocksLeft <= 0) this else
         copy(reelMs = reelMs + UNLOCK_MINUTES * MS_PER_MINUTE, unlocksUsed = unlocksUsed + 1)
 
-    fun spend(ms: Long) = copy(reelMs = (reelMs - ms).coerceAtLeast(0))
+    fun spend(ms: Long): Progress {
+        val watched = ms.coerceAtMost(reelMs)
+        return copy(
+            reelMs = reelMs - watched, watchedTodayMs = watchedTodayMs + watched,
+            thisWeek = thisWeek.copy(watchedMs = thisWeek.watchedMs + watched),
+        )
+    }
+
+    fun blocked() = copy(thisWeek = thisWeek.copy(blocks = thisWeek.blocks + 1))
+
+    /** What was watched today counts, so switching back and forth never gives extra time. Timers stop. */
+    fun limitTo(minutes: Int) = copy(
+        dailyLimit = minutes, reelMs = (minutes * MS_PER_MINUTE - watchedTodayMs).coerceAtLeast(0),
+        tasks = tasks.map { it.copy(startedAt = null) },
+        pomodoro = pomodoro.copy(startedAt = null), rest = rest.copy(startedAt = null),
+    )
 
     /** Everything that earns reel time. */
     val work get() = tasks + pomodoro
@@ -65,14 +105,20 @@ data class Progress(
 
     /** Only one task runs at a time, or the same minutes of work would be paid twice. */
     fun start(id: Long, now: Long) =
-        if (anyRunning(now)) this else update(id) { it.copy(startedAt = it.startedAt ?: now) }
+        if (anyRunning(now)) this else update(id) { if (it.doneToday) it else it.copy(startedAt = it.startedAt ?: now) }
 
     fun stop(id: Long) = update(id) { it.copy(startedAt = null) }
 
     fun collect(id: Long, now: Long): Progress {
         val task = work.find { it.id == id && it.isReady(now) } ?: return this
-        val paid = copy(reelMs = reelMs + task.reward * MS_PER_MINUTE)
-        return if (id == POMODORO_ID) paid.stop(id).copy(rest = rest.copy(startedAt = now)) else paid.remove(id)
+        val paid = copy(
+            reelMs = reelMs + task.reward * MS_PER_MINUTE, thisWeek = thisWeek.copy(finished = thisWeek.finished + 1),
+        )
+        return when {
+            id == POMODORO_ID -> paid.stop(id).copy(rest = rest.copy(startedAt = now))
+            task.daily -> paid.update(id) { it.copy(startedAt = null, doneToday = true) }
+            else -> paid.remove(id)
+        }
     }
 
     private fun update(id: Long, change: (Task) -> Task) = when (id) {

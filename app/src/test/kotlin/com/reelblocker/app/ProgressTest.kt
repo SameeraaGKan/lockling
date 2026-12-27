@@ -95,4 +95,42 @@ class ProgressTest {
         assertEquals(1L, both.lastFinished(40 * min)?.id)
         assertEquals(POMODORO_ID, both.lastFinished(55 * min)?.id)
     }
+
+    @Test fun dailyTaskPaysOnceADayAndComesBack() {
+        val start = Progress(day = 100).add(Task(1, "Read", 25, daily = true))
+        val done = start.start(1, now = 0).collect(1, now = 25 * min)
+        assertEquals(5 * min, done.reelMs)
+        assertTrue(done.tasks[0].doneToday)
+        assertEquals(done, done.start(1, now = 30 * min))
+        assertTrue(done.on(101).start(1, now = 30 * min).anyRunning(30 * min))
+    }
+
+    @Test fun recapCountsTheWeekAndKeepsTheLastOne() {
+        val monday = java.time.LocalDate.of(2026, 12, 21).toEpochDay()
+        val used = two.copy(day = monday, reelMs = 3 * min).start(1, now = 0).collect(1, now = 25 * min)
+            .spend(2 * min).spend(99 * min).blocked()
+        val week = Week(watchedMs = 8 * min, finished = 1, blocks = 1)
+        assertEquals(week, used.thisWeek)
+        assertEquals(week, used.on(monday + 6).thisWeek)
+        assertEquals(Week() to week, used.on(monday + 7).let { it.thisWeek to it.lastWeek })
+        assertEquals(Week(), used.on(monday + 14).lastWeek)
+    }
+
+    @Test fun bedtimeCanCrossMidnight() {
+        val night = Bedtime(start = 23 * 60, end = 7 * 60)
+        assertEquals(listOf(false, true, true, false), listOf(1379, 1380, 419, 420).map(night::contains))
+        val early = Bedtime(start = 60, end = 120)
+        assertEquals(listOf(false, true, false), listOf(59, 60, 120).map(early::contains))
+    }
+
+    @Test fun dailyLimitRefillsAtMidnightAndNotByTogglingIt() {
+        val limited = two.copy(day = 100, reelMs = 50 * min).start(1, now = 0).limitTo(20)
+        assertEquals(20 * min, limited.reelMs)
+        assertFalse(limited.anyRunning(min))
+        val watched = limited.spend(15 * min)
+        assertEquals(0, watched.limitTo(0).reelMs)
+        assertEquals(5 * min, watched.limitTo(0).limitTo(20).reelMs)
+        assertEquals(0, watched.limitTo(10).reelMs)
+        assertEquals(20 * min, watched.on(101).reelMs)
+    }
 }

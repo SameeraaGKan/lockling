@@ -44,14 +44,19 @@ class BlockerService : AccessibilityService() {
             chargedAt = null
             return
         }
-        // While a task or Pomodoro runs nothing plays, not even on earned time, so nothing is charged.
-        val after = if (focusing) before else before.spend(now - (chargedAt ?: now))
+        val message = when {
+            focusing -> R.string.blocked_focus
+            before.isBedtime() -> R.string.blocked_bedtime
+            else -> null
+        }
+        // During a timer or bedtime nothing plays, not even on saved time, so nothing is charged.
+        val after = if (message != null) before else before.spend(now - (chargedAt ?: now))
         if (after != before) store.save(after)
-        if (!focusing && after.reelMs > 0) {
+        if (message == null && after.reelMs > 0) {
             chargedAt = now
         } else {
             chargedAt = null
-            block(video, now, if (focusing) R.string.blocked_focus else R.string.blocked)
+            block(video, now, message ?: if (after.dailyLimit > 0) R.string.blocked_limit else R.string.blocked)
         }
         // Also after a block, in case Back did not leave the reels.
         timer.postDelayed(::check, CHECK_EVERY_MS)
@@ -70,6 +75,7 @@ class BlockerService : AccessibilityService() {
         }
         if (!closed) return
         lastBlock = now
+        store.save(store.load().blocked())
         Toast.makeText(this, message, Toast.LENGTH_SHORT).show()
     }
 

@@ -29,40 +29,24 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="20dp"
             android:text="@string/how_long" />
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:gravity="center_vertical"
-            android:orientation="horizontal">
-            <Button
-                android:id="@+id/less"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:contentDescription="@string/less_time"
-                android:text="@string/less" />
-            <TextView
-                android:id="@+id/minutes"
-                android:layout_width="0dp"
-                android:layout_height="wrap_content"
-                android:layout_weight="1"
-                android:accessibilityLiveRegion="polite"
-                android:gravity="center"
-                android:textSize="32sp"
-                android:textStyle="bold" />
-            <Button
-                android:id="@+id/more"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:contentDescription="@string/more_time"
-                android:text="@string/more" />
-        </LinearLayout>
+        <include layout="@layout/stepper" />
         <TextView
             android:id="@+id/deal"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginVertical="14dp"
             android:gravity="center" />
+        <CheckBox
+            android:id="@+id/daily"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="14dp"
+            android:buttonTint="?attr/lookText"
+            android:fontFamily="@font/pixelify"
+            android:minHeight="48dp"
+            android:text="@string/daily"
+            android:textColor="?attr/lookText"
+            android:textSize="17sp" />
         <Button
             android:id="@+id/save"
             android:layout_width="match_parent"
