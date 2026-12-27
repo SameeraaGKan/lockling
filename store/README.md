@@ -14,11 +14,11 @@ For every later release, first raise `versionCode` by 1 in `app/build.gradle.kts
 
 **App name**
 
-Lockling: Block Reels & Shorts
+Lockling: Get your life back
 
 **Short description**
 
-Get your life back. Blocks Reels and Shorts until you finish something.
+Block Instagram Reels and YouTube Shorts until you finish something.
 
 **Full description**
 
