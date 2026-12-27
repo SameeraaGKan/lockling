@@ -2,6 +2,7 @@ package com.reelblocker.app
 
 import android.Manifest
 import android.accessibilityservice.AccessibilityServiceInfo
+import android.animation.ValueAnimator
 import android.app.Activity
 import android.app.Dialog
 import android.content.Intent
@@ -38,6 +39,8 @@ class MainActivity : Activity() {
     private val look by lazy { Look.current(this) }
     private var progress = Progress()
     private val clock = Handler(Looper.getMainLooper())
+    private var shownMs: Long? = null
+    private var countUp: ValueAnimator? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         setTheme(look.theme)
@@ -114,7 +117,7 @@ class MainActivity : Activity() {
         val running = progress.anyRunning(now)
         val ready = progress.anyReady(now)
 
-        findViewById<TextView>(R.id.balance).text = balanceText()
+        showBalance()
         findViewById<TextView>(R.id.speech).setText(
             when {
                 ready -> R.string.guard_ready
@@ -269,8 +272,23 @@ class MainActivity : Activity() {
         return { options[index] }
     }
 
-    private fun balanceText(): String {
-        val seconds = (progress.reelMs + 999) / 1000
+    /** New minutes count up instead of just appearing. */
+    private fun showBalance() {
+        val balance = findViewById<TextView>(R.id.balance)
+        countUp?.cancel()
+        val from = shownMs
+        shownMs = progress.reelMs
+        balance.text = balanceText(progress.reelMs)
+        if (from == null || from >= progress.reelMs || !ValueAnimator.areAnimatorsEnabled()) return
+        countUp = ValueAnimator.ofFloat(from.toFloat(), progress.reelMs.toFloat()).apply {
+            duration = 900
+            addUpdateListener { balance.text = balanceText((it.animatedValue as Float).toLong()) }
+            start()
+        }
+    }
+
+    private fun balanceText(ms: Long): String {
+        val seconds = (ms + 999) / 1000
         return if (seconds % 60 == 0L) getString(R.string.balance, seconds / 60)
         else getString(R.string.balance_part, seconds / 60, seconds % 60)
     }
