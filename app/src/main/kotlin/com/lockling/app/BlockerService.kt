@@ -46,7 +46,7 @@ class BlockerService : AccessibilityService() {
         timer.removeCallbacksAndMessages(null)
 
         val before = store.load()
-        val focusing = before.anyRunning(System.currentTimeMillis())
+        val focusing = before.anyRunning(System.currentTimeMillis()) || PhoneDownActivity.inSession
         val video = findVideo { isReelsScreen(it) || focusing && isLongVideo(it) }
         if (video == null) {
             chargedAt = null

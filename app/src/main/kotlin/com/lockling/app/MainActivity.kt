@@ -107,6 +107,7 @@ class MainActivity : Activity() {
 
     override fun onResume() {
         super.onResume()
+        PhoneDownActivity.reopen(this)
         progress = store.load()
         TimerAlert.clear(this)
         showBlockingPanel()

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Lockling</string>
-    <string name="service_description">Notices when Instagram Reels or YouTube Shorts is open, counts down your reel time, and goes back when there is none left or it is bedtime. Also closes normal YouTube videos while a task timer runs. Only reads those two apps. Saves only how long you watched and when it blocked, on your phone.</string>
-    <string name="blocked_focus">Your timer is running. Videos can wait.</string>
+    <string name="service_description">Notices when Instagram Reels or YouTube Shorts is open, counts down your reel time, and goes back when there is none left or it is bedtime. Also closes normal YouTube videos while a timer is on. Only reads those two apps. Saves only how long you watched and when it blocked, on your phone.</string>
+    <string name="blocked_focus">Your timer isn\'t done. Videos can wait.</string>
     <string name="blocked">No reel time left. Finish a task to earn some.</string>
 
     <string name="blocking_off">Blocking is off</string>
-    <string name="disclosure">Lockling uses Android\'s Accessibility permission to see which screen is open in Instagram and YouTube. It counts down your reel time, shows your padlock guard on top, and presses Back on Reels or Shorts when you have none left or it\'s bedtime. During a task or Pomodoro, it closes normal YouTube videos too.\n\nIt checks the names of the parts on screen, not your messages or what you type. In other apps, it only checks the app\'s name. It saves how long you watched and when it blocked you, only on your phone. You can turn it off any time in Android\'s settings.</string>
+    <string name="disclosure">Lockling uses Android\'s Accessibility permission to see which screen is open in Instagram and YouTube. It counts down your reel time, shows your padlock guard on top, and presses Back on Reels or Shorts when you have none left or it\'s bedtime. During a task, Pomodoro or Phone down, it closes normal YouTube videos too.\n\nIt checks the names of the parts on screen, not your messages or what you type. In other apps, it only checks the app\'s name. It saves how long you watched and when it blocked you, only on your phone. You can turn it off any time in Android\'s settings.</string>
     <string name="agree">I agree</string>
     <string name="not_now">Not now</string>
     <string name="declined">Reels and Shorts won\'t be blocked until you turn this on.</string>
@@ -138,8 +138,8 @@
     <string name="last_minute">One minute left</string>
 
     <string name="down">Phone down</string>
-    <string name="down_detail">Focus with your phone on its face. Picking it up pauses the timer. Earns reel time like a task.</string>
-    <string name="down_detail_limit">Focus with your phone on its face. Picking it up pauses the timer. Grows your village.</string>
+    <string name="down_detail">Focus with your phone on its face. Picking it up pauses the timer, and reels stay closed until you finish or give up. Earns reel time like a task.</string>
+    <string name="down_detail_limit">Focus with your phone on its face. Picking it up pauses the timer, and reels stay closed until you finish or give up. Grows your village.</string>
     <string name="down_pick">How long do you want to focus? Keep this screen open and put your phone face down.</string>
     <string name="down_start">Put me face down to start.</string>
     <string name="down_paused">Paused. Put me back down to go on.</string>
