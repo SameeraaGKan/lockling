@@ -56,7 +56,7 @@ Videos that play inside the normal Instagram feed are not blocked. An update to 
 
 Lockling is not made by or connected to Instagram, Meta, YouTube or Google.
 
-**Category:** Productivity
+**Category:** Productivity. **Tags:** Productivity, Self-help, and Clock, alarm & timer
 
 **Privacy policy:** https://sameeraagkan.github.io/lockling/app/src/main/assets/privacy-policy.html
 
