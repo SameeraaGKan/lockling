@@ -108,7 +108,7 @@ class ProgressTest {
     @Test fun recapCountsTheWeekAndKeepsTheLastOne() {
         val monday = java.time.LocalDate.of(2026, 12, 21).toEpochDay()
         val used = two.copy(day = monday, reelMs = 3 * min).start(1, now = 0).collect(1, now = 25 * min)
-            .spend(2 * min).blocked().on(monday + 2).copy(reelMs = 6 * min).spend(99 * min)
+            .spend(2 * min).blocked(hour = 9).on(monday + 2).copy(reelMs = 6 * min).spend(99 * min)
         val week = Week(listOf(2 * min, 0, 6 * min, 0, 0, 0, 0), finished = 1, blocks = 1)
         assertEquals(8 * min, week.watchedMs)
         assertEquals(week, used.thisWeek)
@@ -133,5 +133,41 @@ class ProgressTest {
         assertEquals(5 * min, watched.limitTo(0).limitTo(20).reelMs)
         assertEquals(0, watched.limitTo(10).reelMs)
         assertEquals(20 * min, watched.on(101).reelMs)
+    }
+
+    @Test fun villageGrowsFromFocusAndQuestsAndNeverShrinks() {
+        val grown = two.start(1, now = 0).collect(1, now = 25 * min).questDone()
+        assertEquals(30, grown.grown)
+        assertEquals(30, grown.on(400).grown)
+        assertEquals(VILLAGE_SIZE, (0 until VILLAGE_SIZE).map { it * 11 % VILLAGE_SIZE }.toSet().size)
+    }
+
+    @Test fun focusPaysNoMinutesWithADailyLimit() {
+        assertEquals(5 * min, Progress().focused(25).reelMs)
+        val limited = Progress().limitTo(20).focused(25)
+        assertEquals(20 * min, limited.reelMs)
+        assertEquals(25, limited.grown)
+    }
+
+    @Test fun cravingHourNeedsAFewBlocksAndFadesEachWeek() {
+        var p = Progress(day = 100).blocked(9)
+        repeat(3) { p = p.blocked(23) }
+        assertEquals(null, p.cravingHour)
+        p = p.blocked(23)
+        assertEquals(23, p.cravingHour)
+        assertEquals(2, p.on(107).blockHours[23])
+    }
+
+    @Test fun phoneDownTimerPausesWhilePickedUp() {
+        val timer = DownTimer(10 * min)
+        timer.update(down = false, now = 0)
+        timer.update(down = true, now = 5 * min)
+        timer.update(down = true, now = 7 * min)
+        assertEquals(8 * min, timer.leftMs)
+        timer.update(down = false, now = 7 * min)
+        timer.update(down = true, now = 60 * min)
+        assertEquals(8 * min, timer.leftMs)
+        timer.update(down = true, now = 99 * min)
+        assertEquals(0, timer.leftMs)
     }
 }

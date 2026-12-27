@@ -3,7 +3,7 @@ package com.reelblocker.app
 import android.content.Context
 
 // Raise the number whenever the disclosure changes in what is read or saved, so everyone is asked again.
-private const val KEY = "accessibilityConsent2"
+private const val KEY = "accessibilityConsent3"
 
 /** Whether the user agreed to the Accessibility disclosure. The blocker must not look at any screen before that. */
 class Consent(context: Context) {

@@ -14,6 +14,8 @@ import android.os.Handler
 import android.os.Looper
 import android.provider.Settings
 import android.text.Html
+import android.text.InputFilter
+import android.text.InputType
 import android.text.format.DateFormat
 import android.text.method.LinkMovementMethod
 import android.view.View
@@ -32,10 +34,14 @@ private val LENGTHS = listOf(5, 10, 15, 20, 25, 30, 45, 60, 90, 120, 180)
 private val LIMITS = listOf(5, 10, 15, 20, 30, 45, 60, 90, 120)
 private const val DAY_MINUTES = 24 * 60
 private const val BEDTIME_STEP = 30
+private const val LINES =
+    InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+private const val PIN = InputType.TYPE_CLASS_NUMBER or InputType.TYPE_NUMBER_VARIATION_PASSWORD
 
 class MainActivity : Activity() {
     private val store by lazy { ProgressStore(this) }
     private val consent by lazy { Consent(this) }
+    private val extras by lazy { Extras(this) }
     private val look by lazy { Look.current(this) }
     private var progress = Progress()
     private val clock = Handler(Looper.getMainLooper())
@@ -149,11 +155,163 @@ class MainActivity : Activity() {
 
         val cards = findViewById<LinearLayout>(R.id.cards)
         cards.removeAllViews()
+        addPhoneDownCard(cards, running)
+        addVillageCard(cards)
         addUnlockCard(cards)
         addRecapCard(cards)
+        addCravingCard(cards)
+        val heading = TextView(this, null, 0, R.style.Text_Title)
+        heading.setText(R.string.settings)
+        heading.isAccessibilityHeading = true
+        heading.setPadding(0, dp(28), 0, 0)
+        cards.addView(heading)
         addBedtimeCard(cards)
         addLimitCard(cards)
+        addQuestsCard(cards)
+        addNoteCard(cards)
+        addAskCard(cards)
+        addBuddyCard(cards)
     }
+
+    private fun addPhoneDownCard(cards: ViewGroup, running: Boolean) {
+        if (PhoneDownActivity.sensor(this) == null) return
+        val detail = if (progress.dailyLimit > 0) R.string.down_detail_limit else R.string.down_detail
+        val start = addCard(cards, getString(R.string.down), getString(detail)).findViewById<Button>(R.id.primary)
+        // Two timers at once would pay twice for the same minutes.
+        start.isEnabled = !running
+        action(start, R.string.start) {
+            pick(R.string.down, R.string.down_pick, LENGTHS, 25, R.string.start, { getString(R.string.minutes, it) }) {
+                PhoneDownActivity.open(this, it)
+            }
+        }
+    }
+
+    private fun addVillageCard(cards: ViewGroup) {
+        val things = (progress.grown / POINTS_PER_THING).coerceAtMost(VILLAGE_SIZE)
+        val left = POINTS_PER_THING - progress.grown % POINTS_PER_THING
+        val next = when (thingAt(things)) {
+            Thing.FLOWER -> R.string.next_flower
+            Thing.TREE -> R.string.next_tree
+            Thing.HOUSE -> R.string.next_house
+        }
+        val detail = if (things == VILLAGE_SIZE) getString(R.string.village_full) else getString(next, left)
+        val village = VillageView(this, null)
+        village.things = things
+        addPicture(addCard(cards, getString(R.string.village), detail), village)
+    }
+
+    private fun addCravingCard(cards: ViewGroup) {
+        val hour = progress.cravingHour ?: return
+        val card = addCard(cards, getString(R.string.craving), getString(R.string.craving_detail, clockText(hour * 60)))
+        val chart = BarsView(this, null)
+        chart.showHours(progress.blockHours, hour) { clockText(it * 60) }
+        addPicture(card, chart)
+        if (progress.bedtime == null) action(card.findViewById(R.id.primary), R.string.craving_bedtime) {
+            guarded { showBedtime(start = hour * 60) }
+        }
+    }
+
+    private fun addQuestsCard(cards: ViewGroup) {
+        val quests = extras.quests
+        val detail = if (quests.isEmpty()) getString(R.string.quests_none)
+        else getString(R.string.quests_detail) + "\n\n" + quests.joinToString("\n")
+        val card = addCard(cards, getString(R.string.quests), detail)
+        action(card.findViewById(R.id.primary), R.string.change) {
+            prompt(R.string.quests, R.string.quests_body, R.string.save, quests.joinToString("\n"), LINES) { text ->
+                extras.quests = text.lines().map { it.trim() }.filter { it.isNotEmpty() }
+                render()
+                null
+            }
+        }
+    }
+
+    private fun addNoteCard(cards: ViewGroup) {
+        val note = extras.note
+        val detail = if (note.isEmpty()) getString(R.string.note_none) else getString(R.string.note_quote, note)
+        val card = addCard(cards, getString(R.string.note), detail)
+        action(card.findViewById(R.id.primary), if (note.isEmpty()) R.string.note_write else R.string.change) {
+            prompt(R.string.note, R.string.note_body, R.string.save, note, LINES) { text ->
+                extras.note = text.trim()
+                render()
+                null
+            }
+        }
+    }
+
+    private fun addAskCard(cards: ViewGroup) {
+        val on = extras.ask
+        val card = addCard(cards, getString(R.string.ask_title), getString(if (on) R.string.ask_on else R.string.ask_off))
+        action(card.findViewById(R.id.primary), if (on) R.string.turn_off else R.string.turn_on_ask) {
+            extras.ask = !on
+            render()
+        }
+    }
+
+    private fun addBuddyCard(cards: ViewGroup) {
+        val locked = extras.hasPin
+        val detail = if (locked) R.string.buddy_on else R.string.buddy_off
+        val card = addCard(cards, getString(R.string.buddy), getString(detail))
+        action(card.findViewById(R.id.primary), if (locked) R.string.turn_off else R.string.set) {
+            if (locked) guarded {
+                extras.removePin()
+                render()
+            } else showNewPin()
+        }
+    }
+
+    private fun showNewPin() = prompt(R.string.buddy, R.string.pin_new, R.string.next, "", PIN) { pin ->
+        if (pin.length < 4) R.string.pin_short else {
+            prompt(R.string.buddy, R.string.pin_again, R.string.save, "", PIN) { again ->
+                if (again != pin) R.string.pin_different else {
+                    extras.setPin(pin)
+                    render()
+                    null
+                }
+            }
+            null
+        }
+    }
+
+    /** Runs [action] right away, or after the buddy's PIN if there is one. */
+    private fun guarded(action: () -> Unit) {
+        if (!extras.hasPin) return action()
+        prompt(R.string.buddy, R.string.pin_ask, R.string.next, "", PIN) { pin ->
+            if (!extras.isPin(pin)) R.string.pin_wrong else {
+                action()
+                null
+            }
+        }
+    }
+
+    /** Asks for text. [onSave] returns what is wrong with it, or null to close. */
+    private fun prompt(title: Int, body: Int, save: Int, old: String, type: Int, onSave: (String) -> Int?) {
+        val dialog = dialog(R.layout.prompt)
+        dialog.findViewById<TextView>(R.id.title).setText(title)
+        dialog.findViewById<TextView>(R.id.body).setText(body)
+        val input = dialog.findViewById<EditText>(R.id.name)
+        input.background = panel()
+        input.inputType = type
+        input.typeface = resources.getFont(R.font.pixelify)
+        input.filters = arrayOf(InputFilter.LengthFilter(if (type == PIN) 8 else 500))
+        input.setText(old)
+        val saveButton = dialog.findViewById<Button>(R.id.save)
+        saveButton.setText(save)
+        button(saveButton, look.primary) {
+            val problem = onSave(input.text.toString())
+            if (problem == null) dialog.dismiss() else input.error = getString(problem)
+        }
+        button(dialog.findViewById(R.id.cancel), look.quiet) { dialog.dismiss() }
+        dialog.show()
+    }
+
+    /** Puts [picture] between the text and the buttons of a card. */
+    private fun addPicture(card: View, picture: View) {
+        val size = LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(130))
+        size.topMargin = dp(12)
+        (card as ViewGroup).addView(picture, 2, size)
+    }
+
+    private fun dp(size: Int) = (size * resources.displayMetrics.density).toInt()
 
     private fun addUnlockCard(cards: ViewGroup) {
         val asleep = progress.isBedtime()
@@ -175,7 +333,7 @@ class MainActivity : Activity() {
         card.findViewById<TextView>(R.id.total).text =
             if (last == Week()) getString(R.string.week_total, week.watchedMs / 60_000)
             else getString(R.string.week_totals, week.watchedMs / 60_000, last.watchedMs / 60_000)
-        card.findViewById<WeekView>(R.id.chart).show(week.days, progress.weekday)
+        card.findViewById<BarsView>(R.id.chart).showWeek(week.days, progress.weekday)
         card.findViewById<TextView>(R.id.finished).text = getString(R.string.week_finished, week.finished)
         card.findViewById<TextView>(R.id.blocks).text = getString(R.string.week_blocks, week.blocks)
         cards.addView(card)
@@ -186,9 +344,11 @@ class MainActivity : Activity() {
         val detail = if (bedtime == null) getString(R.string.bedtime_off)
         else getString(R.string.bedtime_on, clockText(bedtime.start), clockText(bedtime.end))
         val card = addCard(cards, getString(R.string.bedtime), detail)
-        action(card.findViewById(R.id.primary), if (bedtime == null) R.string.set else R.string.change) { showBedtime() }
+        action(card.findViewById(R.id.primary), if (bedtime == null) R.string.set else R.string.change) {
+            guarded { showBedtime() }
+        }
         if (bedtime != null) action(card.findViewById(R.id.secondary), R.string.turn_off) {
-            change { it.copy(bedtime = null) }
+            guarded { change { it.copy(bedtime = null) } }
         }
     }
 
@@ -196,8 +356,12 @@ class MainActivity : Activity() {
         val limit = progress.dailyLimit
         val detail = if (limit == 0) getString(R.string.limit_off) else getString(R.string.limit_on, limit)
         val card = addCard(cards, getString(R.string.limit), detail)
-        action(card.findViewById(R.id.primary), if (limit == 0) R.string.set else R.string.change) { showLimit() }
-        if (limit > 0) action(card.findViewById(R.id.secondary), R.string.turn_off) { change { it.limitTo(0) } }
+        action(card.findViewById(R.id.primary), if (limit == 0) R.string.set else R.string.change) {
+            guarded { showLimit() }
+        }
+        if (limit > 0) action(card.findViewById(R.id.secondary), R.string.turn_off) {
+            guarded { change { it.limitTo(0) } }
+        }
     }
 
     /** A card without buttons; [action] turns on the ones it needs. */
@@ -224,8 +388,8 @@ class MainActivity : Activity() {
         return DateFormat.getTimeFormat(this).format(time.time)
     }
 
-    private fun showBedtime() {
-        val old = progress.bedtime ?: Bedtime(start = 23 * 60, end = 7 * 60)
+    private fun showBedtime(start: Int = 23 * 60) {
+        val old = progress.bedtime ?: Bedtime(start, end = 7 * 60)
         val starts = List(DAY_MINUTES / BEDTIME_STEP) { it * BEDTIME_STEP }
         pick(R.string.bedtime_start, R.string.bedtime_start_body, starts, old.start, R.string.next, ::clockText) { start ->
             // Every time except the start itself, beginning right after it.
@@ -400,7 +564,9 @@ class MainActivity : Activity() {
     ) { change { it.stop(task.id) } }
 
     private fun showUnlock() = confirm(
-        getString(R.string.unlock_title), getString(R.string.unlock_body, UNLOCKS_PER_WEEK, UNLOCK_MINUTES),
+        getString(R.string.unlock_title),
+        (if (extras.note.isEmpty()) "" else getString(R.string.note_past, extras.note) + "\n\n") +
+            getString(R.string.unlock_body, UNLOCKS_PER_WEEK, UNLOCK_MINUTES),
         no = getString(R.string.unlock_cancel), yes = getString(R.string.unlock_confirm, UNLOCK_MINUTES),
     ) {
         change { it.unlock() }

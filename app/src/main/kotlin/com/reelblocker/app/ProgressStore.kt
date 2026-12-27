@@ -29,7 +29,8 @@ class ProgressStore(context: Context) {
             week("thisWeek"), week("lastWeek"),
             if (prefs.contains("bedtimeStart")) Bedtime(prefs.getInt("bedtimeStart", 0), prefs.getInt("bedtimeEnd", 0))
             else null,
-            prefs.getInt("dailyLimit", 0),
+            prefs.getInt("dailyLimit", 0), prefs.getInt("grown", 0),
+            prefs.getString("blockHours", null)?.split(",")?.map { it.toInt() } ?: new.blockHours,
         ).on(LocalDate.now().toEpochDay())
     }
 
@@ -54,6 +55,7 @@ class ProgressStore(context: Context) {
             .putLong("reelMs", progress.reelMs).putLong("day", progress.day)
             .putInt("unlocksUsed", progress.unlocksUsed)
             .putInt("dailyLimit", progress.dailyLimit)
+            .putInt("grown", progress.grown).putString("blockHours", progress.blockHours.joinToString(","))
         for ((key, week) in listOf("thisWeek" to progress.thisWeek, "lastWeek" to progress.lastWeek)) {
             edit.putString(key + "Days", week.days.joinToString(","))
                 .putInt(key + "Finished", week.finished).putInt(key + "Blocks", week.blocks)

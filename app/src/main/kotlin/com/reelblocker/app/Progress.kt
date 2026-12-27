@@ -6,6 +6,9 @@ private const val MS_PER_MINUTE = 60_000L
 const val UNLOCKS_PER_WEEK = 2
 const val UNLOCK_MINUTES = 5
 
+/** Points a side quest adds to the village. A minute of focus adds one. */
+const val QUEST_POINTS = 5
+
 // Tasks the user adds use the time they were made as their id, so these never clash.
 const val POMODORO_ID = 0L
 const val REST_ID = -1L
@@ -53,6 +56,10 @@ data class Progress(
     val bedtime: Bedtime? = null,
     /** Minutes of reels given each day instead of earning them, or 0 to earn them. */
     val dailyLimit: Int = 0,
+    /** Everything the village has grown from. It never goes down. */
+    val grown: Int = 0,
+    /** How often something was blocked in each hour of the day. */
+    val blockHours: List<Int> = List(24) { 0 },
 ) {
     val unlocksLeft get() = UNLOCKS_PER_WEEK - unlocksUsed
 
@@ -65,7 +72,8 @@ data class Progress(
         )
         val weeks = week(today) - week(day)
         return if (weeks == 0L) newDay else
-            newDay.copy(unlocksUsed = 0, thisWeek = Week(), lastWeek = if (weeks == 1L) thisWeek else Week())
+            // Old habits count less each week, so the craving map follows what you do now.
+            newDay.copy(blockHours = blockHours.map { it / 2 }, unlocksUsed = 0, thisWeek = Week(), lastWeek = if (weeks == 1L) thisWeek else Week())
     }
 
     /** Day 0 (1 January 1970) was a Thursday, so adding 3 makes weeks start on Monday. */
@@ -87,7 +95,21 @@ data class Progress(
         )
     }
 
-    fun blocked() = copy(thisWeek = thisWeek.copy(blocks = thisWeek.blocks + 1))
+    fun blocked(hour: Int) = copy(
+        thisWeek = thisWeek.copy(blocks = thisWeek.blocks + 1),
+        blockHours = blockHours.mapIndexed { i, n -> if (i == hour) n + 1 else n },
+    )
+
+    /** The hour with the most blocks, once there are enough to mean something. */
+    val cravingHour get() = if (blockHours.sum() < 5) null else blockHours.indexOf(blockHours.max())
+
+    fun questDone() = copy(grown = grown + QUEST_POINTS)
+
+    /** Pays for finished work. With a daily limit there are no minutes to earn, only the village grows. */
+    fun focused(minutes: Int) = copy(
+        reelMs = if (dailyLimit > 0) reelMs else reelMs + minutes / WORK_PER_REEL_MINUTE * MS_PER_MINUTE,
+        thisWeek = thisWeek.copy(finished = thisWeek.finished + 1), grown = grown + minutes,
+    )
 
     /** What was watched today counts, so switching back and forth never gives extra time. Timers stop. */
     fun limitTo(minutes: Int) = copy(
@@ -117,9 +139,7 @@ data class Progress(
 
     fun collect(id: Long, now: Long): Progress {
         val task = work.find { it.id == id && it.isReady(now) } ?: return this
-        val paid = copy(
-            reelMs = reelMs + task.reward * MS_PER_MINUTE, thisWeek = thisWeek.copy(finished = thisWeek.finished + 1),
-        )
+        val paid = focused(task.minutes)
         return when {
             id == POMODORO_ID -> paid.stop(id).copy(rest = rest.copy(startedAt = now))
             task.daily -> paid.update(id) { it.copy(startedAt = null, doneToday = true) }
