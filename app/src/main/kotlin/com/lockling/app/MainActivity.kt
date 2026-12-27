@@ -115,6 +115,9 @@ class MainActivity : Activity() {
         findViewById<View>(R.id.blocking_off).visibility = if (agreed && permitted) View.GONE else View.VISIBLE
         findViewById<TextView>(R.id.disclosure).setText(if (declined) R.string.declined else R.string.disclosure)
 
+        // Leaves room to see the answers together with the question.
+        for (it in Page.entries) findViewById<View>(it.button).visibility = if (agreed || declined) View.VISIBLE else View.GONE
+
         val yes = findViewById<Button>(R.id.blocking_yes)
         yes.setText(if (declined) R.string.turn_on else if (agreed) R.string.open_settings else R.string.agree)
         button(yes, look.primary) {
