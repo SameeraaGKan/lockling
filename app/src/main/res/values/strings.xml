@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Reel Blocker</string>
+    <string name="service_description">Notices when Instagram Reels or YouTube Shorts is open, counts down your reel time, and goes back when there is none left. Also closes normal YouTube videos while a task timer runs. Only reads those two apps. What it sees is never saved or sent.</string>
+    <string name="blocked_focus">Your timer is running. Videos can wait.</string>
+    <string name="blocked">No reel time left. Finish a task to earn some.</string>
+
+    <string name="blocking_off">Blocking is off</string>
+    <string name="disclosure">Reel Blocker uses Android\'s Accessibility permission to see which screen is open in Instagram and YouTube. When it is Reels or Shorts, it counts down your reel time and presses Back when you have none left. While a task or Pomodoro is running, it closes normal YouTube videos too.\n\nTo do this, it checks the names of the parts on screen, not your messages or what you type. In any other app, it only checks the app\'s name. What it sees is never saved or sent anywhere. You can turn it off any time in Android\'s settings.</string>
+    <string name="agree">I agree</string>
+    <string name="not_now">Not now</string>
+    <string name="declined">Reels and Shorts won\'t be blocked until you turn this on.</string>
+    <string name="turn_on">Turn on blocking</string>
+    <string name="open_settings">Open Accessibility settings</string>
+
+    <string name="balance">%d min</string>
+    <string name="balance_part">%1$d:%2$02d</string>
+    <string name="balance_label">of reels left today</string>
+    <string name="guard">Your padlock guard</string>
+    <string name="guard_idle">Finish a task and I\'ll hand over some reel time.</string>
+    <string name="guard_balance">You\'ve got reel time. Whatever\'s left goes at midnight.</string>
+    <string name="guard_working">Focus time! I\'ll keep the videos away.</string>
+    <string name="guard_ready">Time\'s up! Did you do it? Collect your minutes.</string>
+
+    <string name="switch_look">Switch look</string>
+
+    <string name="pomodoro">Pomodoro</string>
+    <string name="pomodoro_deal">%1$d min of focus earns %2$d min of reels, then a break</string>
+    <string name="collect_pomodoro">Collect %d min and take a break</string>
+    <string name="break_left">Break: %1$d:%2$02d left</string>
+    <string name="skip_break">Skip break</string>
+    <string name="guard_resting">Nice work! Stretch, drink some water, rest your eyes.</string>
+
+    <string name="tasks">Tasks</string>
+    <string name="no_tasks">Nothing here yet. Add something you\'ve been putting off.</string>
+    <string name="add_task">Add a task</string>
+    <string name="deal">%1$d min of work earns %2$d min of reels</string>
+    <string name="time_left">%1$d:%2$02d left</string>
+    <string name="start">Start</string>
+    <string name="delete">Delete</string>
+    <string name="stop">Stop</string>
+    <string name="collect">I did it! Collect %d min</string>
+
+    <string name="what">What will you do?</string>
+    <string name="what_hint">Read 10 pages</string>
+    <string name="what_missing">Type what you\'ll do first</string>
+    <string name="how_long">How long should it take?</string>
+    <string name="minutes">%d min</string>
+    <string name="less">−</string>
+    <string name="more">+</string>
+    <string name="less_time">Less time</string>
+    <string name="more_time">More time</string>
+    <string name="cancel">Cancel</string>
+
+    <string name="unlock">Emergency unlock</string>
+    <string name="unlock_detail">Get %1$d min of reels without a task. Left this week: %2$d</string>
+    <string name="unlock_none">None left this week. You get %d more on Monday.</string>
+    <string name="unlock_use">Use one</string>
+    <string name="unlock_title">Use an emergency unlock?</string>
+    <string name="unlock_body">You only get %1$d a week. It adds %2$d min, and whatever you don\'t watch goes at midnight.</string>
+    <string name="unlock_cancel">Save it</string>
+    <string name="unlock_confirm">Unlock %d min</string>
+
+    <string name="privacy">Privacy policy</string>
+    <string name="close">Close</string>
+
+    <string name="alert_channel">Timer alerts</string>
+    <string name="alert_work">Time\'s up!</string>
+    <string name="alert_work_text">%1$s: did you do it? Collect %2$d min.</string>
+    <string name="alert_rest">Break\'s over</string>
+    <string name="alert_rest_text">Ready for another round?</string>
+
+    <string name="stop_title">Stop the timer?</string>
+    <string name="stop_body">It goes back to the start and you won\'t earn anything for it.</string>
+    <string name="keep_going">Keep going</string>
+</resources>

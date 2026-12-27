@@ -1,0 +1,98 @@
+package com.reelblocker.app
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class ProgressTest {
+    private val min = 60_000L
+    private val two = Progress().add(Task(1, "Read", 25)).add(Task(2, "Gym", 60))
+
+    @Test fun fiveMinutesOfWorkEarnsOne() {
+        assertEquals(5, Task(1, "Read", 25).reward)
+        assertEquals(1, Task(1, "Read", 5).reward)
+    }
+
+    @Test fun collectsOnlyOnceTheTimeIsUp() {
+        val started = two.start(1, now = 1000)
+        assertEquals(two, two.collect(1, now = 99 * min))
+        assertEquals(started, started.collect(1, now = 1000 + 25 * min - 1))
+        val done = started.collect(1, now = 1000 + 25 * min)
+        assertEquals(5 * min, done.reelMs)
+        assertEquals(listOf(2L), done.tasks.map { it.id })
+        assertEquals(done, done.collect(1, now = 99 * min))
+    }
+
+    @Test fun onlyOneTaskRunsAtATime() {
+        val started = two.start(1, now = 0)
+        assertEquals(started, started.start(2, now = min))
+        assertTrue(started.start(2, now = 25 * min).tasks[1].isRunning(25 * min))
+    }
+
+    @Test fun stoppingLosesTheTimer() {
+        val stopped = two.start(1, now = 0).stop(1)
+        assertFalse(stopped.tasks[0].isReady(99 * min))
+        assertEquals(two, stopped)
+    }
+
+    @Test fun clockMovedBackNeverShowsMoreThanTheTaskLength() {
+        assertEquals(25 * min, Task(1, "Read", 25, startedAt = 10 * min).remainingMs(now = 0))
+    }
+
+    @Test fun pomodoroEarnsFiveThenStartsABreakThatEarnsNothing() {
+        val started = two.start(POMODORO_ID, now = 0)
+        assertEquals(started, started.collect(POMODORO_ID, now = 25 * min - 1))
+        val done = started.collect(POMODORO_ID, now = 25 * min)
+        assertEquals(5 * min, done.reelMs)
+        assertEquals(two.tasks, done.tasks)
+        assertFalse(done.anyReady(99 * min))
+        assertTrue(done.rest.isRunning(30 * min - 1))
+        assertFalse(done.rest.isRunning(30 * min))
+        assertEquals(done, done.collect(REST_ID, now = 99 * min))
+        assertFalse(done.stop(REST_ID).rest.isRunning(26 * min))
+    }
+
+    @Test fun pomodoroAndTasksNeverRunTogether() {
+        val focusing = two.start(POMODORO_ID, now = 0)
+        assertEquals(focusing, focusing.start(1, now = min))
+        val working = two.start(1, now = 0)
+        assertEquals(working, working.start(POMODORO_ID, now = min))
+    }
+
+    @Test fun spendingStopsAtZero() {
+        val some = Progress(reelMs = 5 * min)
+        assertEquals(4 * min, some.spend(min).reelMs)
+        assertEquals(0, some.spend(6 * min).reelMs)
+    }
+
+    @Test fun reelTimeIsGoneTheNextDayButTasksStay() {
+        val today = two.start(1, now = 0).copy(reelMs = 5 * min, day = 100)
+        assertEquals(today, today.on(100))
+        assertEquals(0, today.on(101).reelMs)
+        assertEquals(today.tasks, today.on(101).tasks)
+        assertEquals(5 * min, today.on(101).collect(1, now = 25 * min).on(101).reelMs)
+    }
+
+    @Test fun twoUnlocksOfFiveMinutesAndNoMore() {
+        val both = Progress(reelMs = min).unlock().unlock()
+        assertEquals(11 * min, both.reelMs)
+        assertEquals(0, both.unlocksLeft)
+        assertEquals(both, both.unlock())
+    }
+
+    @Test fun unlocksComeBackOnMondayOnly() {
+        val sunday = java.time.LocalDate.of(2026, 12, 27).toEpochDay()
+        val used = Progress(day = sunday - 6).unlock().unlock()
+        assertEquals(0, used.on(sunday).unlocksLeft)
+        assertEquals(0, used.on(sunday).reelMs)
+        assertEquals(2, used.on(sunday + 1).unlocksLeft)
+    }
+
+    @Test fun alertNamesTheWorkThatFinishedLast() {
+        val both = two.start(1, now = 0).start(POMODORO_ID, now = 30 * min)
+        assertEquals(null, both.lastFinished(24 * min))
+        assertEquals(1L, both.lastFinished(40 * min)?.id)
+        assertEquals(POMODORO_ID, both.lastFinished(55 * min)?.id)
+    }
+}

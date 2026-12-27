@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+        <item name="android:windowBackground">#FFFFFF</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:forceDarkAllowed">false</item>
+        <item name="lookText">@color/ink</item>
+        <item name="lookHint">#5D6590</item>
+        <item name="android:dialogTheme">@style/AppDialog</item>
+        <item name="android:textViewStyle">@style/Text</item>
+        <item name="android:buttonStyle">@style/PixelButton</item>
+        <item name="android:editTextStyle">@style/PixelInput</item>
+    </style>
+    <style name="AppTheme.Dark">
+        <item name="android:windowBackground">@color/ink</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="lookText">#FFFFFF</item>
+        <item name="lookHint">#D3CCF2</item>
+    </style>
+    <!-- Dialogs replace the widget styles with their own, so they are set again here. -->
+    <style name="AppDialog" parent="@android:style/Theme.DeviceDefault.Light.Dialog">
+        <item name="android:forceDarkAllowed">false</item>
+        <item name="android:textViewStyle">@style/Text</item>
+        <item name="android:buttonStyle">@style/PixelButton</item>
+        <item name="android:editTextStyle">@style/PixelInput</item>
+    </style>
+    <style name="Text" parent="@android:style/Widget.DeviceDefault.Light.TextView">
+        <item name="android:fontFamily">@font/pixelify</item>
+        <item name="android:textColor">?attr/lookText</item>
+        <item name="android:textSize">17sp</item>
+    </style>
+    <style name="Text.Title">
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">24sp</item>
+    </style>
+    <style name="PixelButton" parent="Text">
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">18sp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:minHeight">54dp</item>
+        <item name="android:minWidth">54dp</item>
+        <item name="android:paddingHorizontal">20dp</item>
+        <item name="android:paddingTop">8dp</item>
+        <item name="android:paddingBottom">14dp</item>
+    </style>
+    <style name="PixelInput" parent="@android:style/Widget.DeviceDefault.Light.EditText">
+        <item name="android:fontFamily">@font/pixelify</item>
+        <item name="android:textColor">?attr/lookText</item>
+        <item name="android:textColorHint">?attr/lookHint</item>
+        <item name="android:textSize">20sp</item>
+        <item name="android:padding">16dp</item>
+        <item name="android:minHeight">54dp</item>
+    </style>
+</resources>

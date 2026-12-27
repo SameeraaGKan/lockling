@@ -1,0 +1,35 @@
+# Reel Blocker
+
+A free Android app that blocks Instagram Reels and YouTube Shorts until you finish something. No accounts, no ads, no internet access.
+
+## How it works
+
+- Reels and Shorts are blocked by default.
+- Add a task or start a Pomodoro. Every 5 minutes of work earns 1 minute of reels.
+- Your minutes count down only while you watch, and whatever is left goes at midnight.
+- While a timer is running, normal YouTube videos are blocked too.
+- For emergencies, you get 2 unlocks a week, 5 minutes each.
+
+There are three pixel art looks: Pastel, Daytime and Arcade.
+
+## Status
+
+Not on the Play Store yet. YouTube is tested on a Samsung Galaxy M33 with Android 16. Instagram Reels blocking is written but has not been tested on a phone.
+
+## Build it
+
+You need JDK 17 or newer and the Android SDK (platform 36). The app runs on Android 10 and up.
+
+```
+./gradlew assembleDebug testDebugUnitTest
+```
+
+Install `app/build/outputs/apk/debug/app-debug.apk`, open the app, and follow the steps to turn on the Accessibility permission.
+
+## Privacy
+
+Nothing leaves your phone. Read the [privacy policy](https://sameeraagkan.github.io/reel-blocker/app/src/main/assets/privacy-policy.html).
+
+## Credits
+
+The font is [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans) with a redrawn "5", under the [SIL Open Font License](app/src/main/assets/PixelifySans-OFL.txt).

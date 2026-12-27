@@ -1,0 +1,11 @@
+.gradle/
+.kotlin/
+.idea/
+build/
+local.properties
+*.iml
+
+# Signing keys must never be published.
+*.jks
+*.keystore
+keystore.properties
