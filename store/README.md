@@ -18,7 +18,7 @@ Lockling: Block Reels & Shorts
 
 **Short description**
 
-Finish something, then scroll. Blocks Reels and Shorts until you earn them.
+Get your life back. Blocks Reels and Shorts until you finish something.
 
 **Full description**
 
