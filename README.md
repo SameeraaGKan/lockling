@@ -30,6 +30,6 @@ Install `app/build/outputs/apk/debug/app-debug.apk`, open the app, and follow th
 
 Nothing leaves your phone. Read the [privacy policy](https://sameeraagkan.github.io/reel-blocker/app/src/main/assets/privacy-policy.html).
 
-## Credits
+## License and credits
 
-The font is [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans) with a redrawn "5", under the [SIL Open Font License](app/src/main/assets/PixelifySans-OFL.txt).
+The code is under the [MIT License](LICENSE). The font is not part of that: it is [Pixelify Sans](https://github.com/eifetx/Pixelify-Sans) with a redrawn "5", under the [SIL Open Font License](app/src/main/assets/PixelifySans-OFL.txt).
