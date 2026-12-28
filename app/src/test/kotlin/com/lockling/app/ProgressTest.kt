@@ -170,4 +170,10 @@ class ProgressTest {
         timer.update(down = true, now = 99 * min)
         assertEquals(0, timer.leftMs)
     }
+
+    @Test fun hasBlockedOnlyOnceTheBlockerDidSomething() {
+        assertFalse(Progress(grown = 30).hasBlocked)
+        assertTrue(Progress().blocked(hour = 9).hasBlocked)
+        assertTrue(Progress(reelMs = 1000).spend(1000).hasBlocked)
+    }
 }

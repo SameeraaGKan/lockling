@@ -138,7 +138,9 @@ class MainActivity : Activity() {
             .any { it.resolveInfo.serviceInfo.packageName == packageName }
         val agreed = consent.given
         findViewById<View>(R.id.blocking_off).visibility = if (agreed && permitted) View.GONE else View.VISIBLE
-        findViewById<TextView>(R.id.disclosure).setText(if (declined) R.string.declined else R.string.disclosure)
+        findViewById<TextView>(R.id.disclosure).setText(
+            if (declined) R.string.declined else if (agreed && progress.hasBlocked) R.string.switched_off else R.string.disclosure,
+        )
 
         // Leaves room to see the answers together with the question.
         for (it in Page.entries) findViewById<View>(it.button).visibility = if (agreed || declined) View.VISIBLE else View.GONE

@@ -103,6 +103,9 @@ data class Progress(
     /** The hour with the most blocks, once there are enough to mean something. */
     val cravingHour get() = if (blockHours.sum() < 5) null else blockHours.indexOf(blockHours.max())
 
+    /** Whether the blocker has ever done anything. If it is off now, someone or something switched it off. */
+    val hasBlocked get() = thisWeek.watchedMs > 0 || lastWeek.watchedMs > 0 || blockHours.any { it > 0 }
+
     fun questDone() = copy(grown = grown + QUEST_POINTS)
 
     /** Pays for finished work. With a daily limit there are no minutes to earn, only the village grows. */

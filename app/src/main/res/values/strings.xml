@@ -10,6 +10,7 @@
     <string name="agree">I agree</string>
     <string name="not_now">Not now</string>
     <string name="declined">Reels and Shorts won\'t be blocked until you turn this on.</string>
+    <string name="switched_off">Lockling was on, but it got switched off. If that wasn\'t you, your phone did it, usually to save data or battery.\n\nTo stop it happening again, look in your phone\'s settings:\n- Turn off Ultra data saving, if your phone has it.\n- Let Lockling use the battery without limits.\n\nThen turn Lockling back on.</string>
     <string name="turn_on">Turn on blocking</string>
     <string name="open_settings">Open Accessibility settings</string>
 
